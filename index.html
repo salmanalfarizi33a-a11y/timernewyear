@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timer New Year 2027-2028</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ font-family:Arial;color:white;text-align:center;
+ background:linear-gradient(135deg,#080b20,#25245c,#080b20);
+ min-height:100vh;
+}
+.card{
+ max-width:650px;margin:25px auto;padding:25px 15px;
+ background:#ffffff12;border:1px solid #ffffff30;
+ border-radius:24px;
+}
+h1{color:#ffd477;font-size:35px}
+h2{color:#ffd477}
+.buttons button,button{
+ padding:12px 18px;border:0;border-radius:10px;
+ background:#e9bd68;color:#15152c;
+ font-weight:bold;margin:5px;cursor:pointer;
+}
+.timer{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.time{background:#222650;padding:15px 3px;border-radius:12px}
+.num{font-size:30px;font-weight:bold;color:#ffe09a}
+small{display:block;margin-top:8px;color:#bbc4ed}
+.year{font-size:65px;color:#ffd477;font-weight:bold;margin:15px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.calendar div{padding:12px 2px;border-radius:8px;background:#ffffff12}
+.red{background:#8b3048!important;color:white}
+.today{outline:2px solid #ffd477}
+#info{font-size:13px;margin-top:15px;color:#ffe09a}
+</style>
+</head>
+<body>
+
+<div class="card">
+<h1>🎆 NEW YEAR</h1>
+<p>COUNTDOWN SPECIAL</p>
+
+<div class="buttons">
+<button onclick="setYear(2027)">2027</button>
+<button onclick="setYear(2028)">2028</button>
+</div>
+
+<div class="year" id="year">2027</div>
+
+<div class="timer">
+<div class="time"><div class="num" id="d">00</div><small>HARI</small></div>
+<div class="time"><div class="num" id="h">00</div><small>JAM</small></div>
+<div class="time"><div class="num" id="m">00</div><small>MENIT</small></div>
+<div class="time"><div class="num" id="s">00</div><small>DETIK</small></div>
+</div>
+
+<p id="status">Menuju tahun baru!</p>
+</div>
+
+<div class="card">
+<h2>📅 KALENDER</h2>
+<div class="buttons">
+<button onclick="change(-1)">❮</button>
+<strong id="month"></strong>
+<button onclick="change(1)">❯</button>
+</div>
+<div class="calendar" id="cal"></div>
+<div id="info">Pilih tanggal untuk melihat informasi.</div>
+<p style="color:#ff829b">🟥 Hari Minggu</p>
+<p style="color:#ffd477">🟨 Hari ini</p>
+<p style="color:#aeb9db;font-size:12px">
+Tanggal merah nasional dan cuti bersama akan ditambahkan setelah diverifikasi dari kalender resmi.
+</p>
+</div>
+
+<script>
+let target=2027;
+let y=2027,mon=0;
+const months=["Januari","Februari","Maret","April",
+"Mei","Juni","Juli","Agustus","September",
+"Oktober","November","Desember"];
+
+function setYear(n){
+ target=n;
+ document.getElementById("year").textContent=n;
+ update();
+}
+
+function update(){
+ let now=new Date();
+ let end=new Date(target,0,1);
+ let diff=end-now;
+ if(diff<=0){
+  ["d","h","m","s"].forEach(id=>
+   document.getElementById(id).textContent="00");
+  document.getElementById("status").textContent=
+   "🎉 SELAMAT TAHUN "+target+"!";
+  return;
+ }
+ document.getElementById("d").textContent=
+  Math.floor(diff/86400000);
+ document.getElementById("h").textContent=
+  Math.floor(diff%86400000/3600000);
+ document.getElementById("m").textContent=
+  Math.floor(diff%3600000/60000);
+ document.getElementById("s").textContent=
+  Math.floor(diff%60000/1000);
+ document.getElementById("status").textContent=
+  "Menuju 1 Januari "+target+" pukul 00.00 WIB";
+}
+setInterval(update,1000);
+update();
+
+function change(n){
+ mon+=n;
+ if(mon>11){mon=0;y++}
+ if(mon<0){mon=11;y--}
+ draw();
+}
+
+function draw(){
+ document.getElementById("month").textContent=
+ months[mon]+" "+y;
+
+ let cal=document.getElementById("cal");
+ cal.innerHTML="";
+ ["MIN","SEN","SEL","RAB","KAM","JUM","SAB"]
+ .forEach(x=>{
+  let e=document.createElement("div");
+  e.textContent=x;e.style.fontSize="11px";
+  cal.appendChild(e);
+ });
+
+ let first=new Date(y,mon,1).getDay();
+ let total=new Date(y,mon+1,0).getDate();
+ let now=new Date();
+
+ for(let i=0;i<first;i++){
+  cal.appendChild(document.createElement("div"));
+ }
+
+ for(let d=1;d<=total;d++){
+  let e=document.createElement("div");
+  e.textContent=d;
+  if(new Date(y,mon,d).getDay()===0)e.classList.add("red");
+  if(y===now.getFullYear()&&mon===now.getMonth()&&d===now.getDate())
+   e.classList.add("today");
+
+  e.onclick=()=>{
+   document.getElementById("info").textContent=
+   new Date(y,mon,d).toLocaleDateString("id-ID",{
+    weekday:"long",day:"numeric",month:"long",year:"numeric"
+   });
+  };
+  cal.appendChild(e);
+ }
+}
+draw();
+</script>
+</body>
+</html>
